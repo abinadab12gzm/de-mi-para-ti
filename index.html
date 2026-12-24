@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbecf1">
+  <title>De mí para ti</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #492c42;
+      background: #fbecf1;
+      --ink: #492c42;
+      --muted: #6d4a60;
+      --rose: #913e62;
+      --line: #e1bace;
+      --paper: #fffaf5;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: clamp(.85rem, 4vw, 2.5rem);
+      background: radial-gradient(ellipse at 8% 4%, #f2d5e5, transparent 55%),
+        radial-gradient(ellipse at 100% 90%, #e6d9f5, transparent 54%), #fff7f3;
+    }
+    main { max-width: 42rem; margin: auto; text-align: center; }
+    header { margin-bottom: 1.25rem; }
+    .emblem {
+      display: grid;
+      place-items: center;
+      margin: 0 auto .55rem;
+      width: 2.5rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid #d5a5bc;
+      background: #fff8f9;
+      color: var(--rose);
+    }
+    h1, h2, .declaration { font-family: Georgia, serif; font-weight: 500; }
+    h1 { margin: 0; font-size: clamp(2.55rem, 9vw, 4.65rem); letter-spacing: -.055em; line-height: 1; }
+    .card {
+      padding: clamp(1rem, 4vw, 2rem);
+      border: 1px solid var(--line);
+      border-radius: 1.65rem;
+      background: linear-gradient(145deg, #fffaf6, #fff8fb 65%, #f8eff8);
+      box-shadow: 0 1rem 2.7rem #7e4e681f;
+    }
+    .arrival-sky {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      min-height: 10.5rem;
+      max-width: 31rem;
+      margin: 0 auto 1.1rem;
+      border: 1px solid #dec7e2;
+      border-radius: 1.25rem;
+      background: radial-gradient(ellipse at 20% 100%, #f8dbe7, transparent 70%),
+        linear-gradient(150deg, #f5e9f7, #e7e2f7 70%, #f7eaf1);
+    }
+    .arrival-sky::before {
+      content: '';
+      position: absolute;
+      top: 1rem;
+      right: 13%;
+      width: 2.5rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      box-shadow: -.45rem .25rem 0 0 #fffaee;
+    }
+    .arrival-sky::after {
+      content: '✧';
+      position: absolute;
+      top: 1.25rem;
+      left: 17%;
+      color: #95668e;
+      text-shadow: 2rem 4rem #ab83a7, 9rem -.35rem #ac8db3;
+    }
+    .incoming-plane {
+      position: absolute;
+      z-index: 1;
+      top: 30%;
+      left: 74%;
+      font-size: 2rem;
+      line-height: 1;
+      transform: translate(9rem, -4rem);
+      opacity: 0;
+      animation: fly-in 1.4s cubic-bezier(.36,.65,.47,1) both;
+    }
+    .incoming-plane::before {
+      content: '';
+      position: absolute;
+      top: 63%;
+      right: 100%;
+      width: 3.3rem;
+      border-top: 2px dashed #ac84a9;
+      rotate: -10deg;
+    }
+    .arrival-letter {
+      display: grid;
+      place-items: center;
+      width: 4.6rem;
+      aspect-ratio: 1.25;
+      margin-top: 2rem;
+      border: 1px solid #cc94af;
+      border-radius: .65rem;
+      background: #fff7f2;
+      box-shadow: 0 .55rem 1.15rem #9b64824d;
+      font-size: 2rem;
+      animation: delivery-drop .76s .58s cubic-bezier(.2,.65,.36,1) both;
+    }
+    .step { margin: 0 0 .4rem; color: var(--rose); font-size: .85rem; font-weight: 700; }
+    h2 { margin: 0; font-size: clamp(1.65rem, 6vw, 2.4rem); line-height: 1.12; text-wrap: balance; }
+    .hint { margin: .6rem auto .95rem; max-width: 29rem; color: var(--muted); text-wrap: balance; }
+    button { min-height: 2.75rem; font: inherit; cursor: pointer; }
+    button:focus-visible, [tabindex='-1']:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
+    .button {
+      border: 1px solid #bc84a1;
+      border-radius: 2rem;
+      padding: .55rem 1.1rem;
+      color: #582c45;
+      background: #f3d4e3;
+      font-weight: 700;
+    }
+    .quiet {
+      border: 1px solid transparent;
+      padding: .45rem .8rem;
+      background: transparent;
+      color: #78435f;
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+    .panel-action { margin: .85rem auto 0; }
+    .note {
+      max-width: 31rem;
+      margin: .9rem auto;
+      padding: .9rem 1rem;
+      border: 1px solid #e8cada;
+      border-radius: 1rem;
+      background: #fff8f3;
+      color: var(--ink);
+      font: clamp(1.03rem, 3.4vw, 1.2rem)/1.5 Georgia, serif;
+      text-wrap: pretty;
+      animation: appear .45s ease both;
+    }
+    .note p { margin: 0; }
+    .scratch {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      min-height: 11.5rem;
+      max-width: 31rem;
+      overflow: hidden;
+      margin: 0 auto;
+      padding: 1.1rem;
+      border: 1px solid #d9a9c2;
+      border-radius: 1.25rem;
+      background: radial-gradient(ellipse at 45% 10%, #fff4ee, #f8dbe8);
+    }
+    .scratch p {
+      margin: 0;
+      max-width: 24rem;
+      font: clamp(1.18rem, 4vw, 1.55rem)/1.36 Georgia, serif;
+      text-wrap: balance;
+    }
+    .scratch canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      transition: opacity .35s ease;
+    }
+    .scratch canvas.revealed { opacity: 0; pointer-events: none; }
+    .route {
+      position: relative;
+      isolation: isolate;
+      height: clamp(14rem, 51vw, 19rem);
+      max-width: 31rem;
+      margin: 1rem auto 0;
+      overflow: hidden;
+      border: 1px solid #dbc7e3;
+      border-radius: 1.25rem;
+      background: linear-gradient(155deg, #f5edf9, #e0edf6 78%);
+    }
+    .map-land {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 1px #a67eaa70);
+    }
+    .map-mainland, .map-peninsula, .map-central {
+      position: absolute;
+      inset: 0;
+    }
+    .map-mainland {
+      background: linear-gradient(130deg, #f0cddd, #f7dee5 66%, #e4d0ed);
+      clip-path: polygon(0 0, 48% 0, 47% 10%, 50% 18%, 48% 26%, 49% 37%, 52% 45%,
+        56% 50%, 62% 48%, 66% 44%, 67% 35%, 72% 29%, 82% 29%, 87% 34%, 84% 43%,
+        81% 48%, 81% 52%, 84% 54%, 89% 55%, 92% 60%, 91% 66%, 94% 72%, 94% 79%,
+        98% 85%, 100% 89%, 100% 100%, 97% 98%, 93% 92%, 90% 88%, 86% 83%, 85% 79%,
+        81% 76%, 76% 74%, 72% 70%, 68% 69%, 63% 64%, 58% 64%, 53% 66%, 49% 62%,
+        44% 58%, 41% 57%, 37% 54%, 33% 50%, 29% 50%, 25% 45%, 21% 43%, 19% 40%,
+        15% 34%, 12% 26%, 9% 21%, 6% 13%, 2% 11%, 0 10%);
+    }
+    .map-peninsula {
+      background: #f0cddd;
+      clip-path: polygon(0 14%, 4% 15%, 8% 25%, 11% 31%, 12% 37%, 15% 40%, 17% 48%,
+        20% 51%, 19% 54%, 16% 51%, 12% 45%, 9% 43%, 7% 36%, 5% 31%, 3% 23%, 0 21%);
+    }
+    .map-central {
+      background: #e7d6ed;
+      clip-path: polygon(81% 46%, 81% 52%, 84% 54%, 89% 55%, 92% 60%, 91% 66%,
+        94% 72%, 94% 79%, 98% 85%, 100% 89%, 100% 100%, 97% 98%, 93% 92%, 90% 88%,
+        86% 83%, 85% 79%, 81% 76%, 76% 74%, 72% 70%, 68% 69%, 65% 65%,
+        69% 62%, 70% 56%, 75% 55%, 77% 49%);
+    }
+    .route-dots { position: absolute; inset: 0; pointer-events: none; }
+    .route-dots i {
+      position: absolute;
+      width: clamp(.23rem, 1vw, .33rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #896498;
+      box-shadow: 0 0 0 1px #fff7faaf;
+      translate: -50% -50%;
+    }
+    .route-dots .visited { background: #9c3f72; box-shadow: 0 0 .45rem #c562a298; }
+    .route-dots i:last-child {
+      width: .9rem;
+      border: 2px solid #fff7fb;
+      background: #903c6c;
+      box-shadow: 0 0 0 .23rem #b6609a47;
+    }
+    .place {
+      position: absolute;
+      translate: -50% 1.8rem;
+      padding: .15rem .4rem;
+      border-radius: 1rem;
+      background: #fff9f9e8;
+      color: #542f52;
+      white-space: nowrap;
+      font-size: clamp(.69rem, 3vw, .93rem);
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .place span { margin-right: .2em; }
+    .plane {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      padding: 0;
+      translate: -50% -50%;
+      border: 1px solid #b574a8;
+      border-radius: 50%;
+      background: #fff8ff;
+      box-shadow: 0 0 .8rem .25rem #e39dce9e, 0 .25rem .8rem #76578238;
+      font-size: 1.4rem;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .plane:not([aria-disabled='true']):not(.dragging)::after {
+      content: '';
+      position: absolute;
+      inset: -.23rem;
+      border: 2px solid #bc6ba7;
+      border-radius: 50%;
+      opacity: 0;
+      animation: plane-glow 1.35s .12s ease-out 3;
+      pointer-events: none;
+    }
+    .plane.dragging { cursor: grabbing; }
+    .plane[aria-disabled="true"] { cursor: default; box-shadow: 0 .25rem .8rem #76578238; }
+    .flight-envelope { margin-top: .8rem; }
+    .flight-envelope .envelope-art { background: #ac91bd; }
+    .flight-envelope .flap { background: linear-gradient(#e0c9eb, #b18ec5); animation: unfold .5s ease both; }
+    .flight-envelope .envelope-front { background: linear-gradient(145deg, #eedcf6, #c4a6d9); }
+    .flight-letter { background: #fdf7ff; border-color: #e2cce7; }
+    .envelope-scene {
+      position: relative;
+      isolation: isolate;
+      max-width: 31rem;
+      margin: .5rem auto 0;
+      padding: 0 .15rem 5.1rem;
+      min-height: 10.7rem;
+    }
+    .envelope-art {
+      position: absolute;
+      inset: auto 0 .15rem;
+      width: min(83%, 17rem);
+      height: 5.85rem;
+      margin-inline: auto;
+      border-radius: .5rem .5rem .7rem .7rem;
+      background: #cf8bab;
+      box-shadow: 0 .55rem 1.45rem #82556c44;
+      z-index: -1;
+      perspective: 21rem;
+    }
+    .flap {
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 auto;
+      height: 3.65rem;
+      transform-origin: top center;
+      clip-path: polygon(0 0, 100% 0, 54% 94%, 50% 100%, 46% 94%);
+      background: linear-gradient(#edb2c9, #d08aa9);
+      transition: transform .5s ease;
+    }
+    .envelope-front {
+      position: absolute;
+      z-index: 1;
+      inset: auto 0 .15rem;
+      width: min(83%, 17rem);
+      height: 5.85rem;
+      margin-inline: auto;
+      border-radius: .5rem .5rem .7rem .7rem;
+      background: linear-gradient(145deg, #f7d3e2, #dea0be);
+      clip-path: polygon(0 4%, 50% 68%, 100% 4%, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
+    .open-envelope {
+      position: absolute;
+      z-index: 2;
+      inset: auto 0 .15rem;
+      margin-inline: auto;
+      width: min(83%, 17rem);
+      height: 5.85rem;
+      border: 0;
+      padding: 0;
+      border-radius: .5rem;
+      background: transparent;
+      touch-action: none;
+      user-select: none;
+    }
+    .open-envelope span {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      display: grid;
+      place-items: center;
+      width: 2.1rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #934367;
+      color: #fff1f9;
+      box-shadow: 0 .15rem .35rem #633c5148;
+    }
+    .envelope-scene.opened .flap { transform: rotateX(175deg); }
+    .last-letter {
+      position: relative;
+      z-index: 0;
+      width: min(100%, 26rem);
+      margin: 0 auto;
+      padding: 1rem;
+      animation: pull-letter .65s .27s ease both;
+    }
+    .last-letter p + p { margin-top: .65rem; }
+    .letter-mark { color: #a35375; }
+    .heart-button {
+      display: inline-grid;
+      place-items: center;
+      vertical-align: middle;
+      width: 3.15rem;
+      height: 3.15rem;
+      border: 1px solid #bb7497;
+      border-radius: 50%;
+      background: #f5d3e3;
+      color: #92345d;
+      font-size: 1.65rem;
+    }
+    .heart-button[aria-expanded="true"] { background: #eab6cf; }
+    .declaration {
+      margin: .55rem auto 0;
+      color: #8c315a;
+      font-size: clamp(2.8rem, 13vw, 5rem);
+      font-style: italic;
+      line-height: 1.12;
+      animation: heart-pop .55s cubic-bezier(.2,.7,.25,1.2) both;
+    }
+    .declaration::before, .declaration::after { content: "✧"; font: .36em/1 system-ui, sans-serif; vertical-align: middle; margin: 0 .3em; }
+    @keyframes appear { from { opacity: 0; transform: translateY(.4rem); } }
+    @keyframes fly-in {
+      0% { opacity: 0; transform: translate(-67vw, 1.3rem) rotate(8deg); }
+      18% { opacity: 1; }
+      54% { opacity: 1; transform: translate(-6.2rem, 0) rotate(-7deg); }
+      75% { opacity: 1; }
+    }
+    @keyframes delivery-drop {
+      from { opacity: 0; transform: translate(-.6rem, -3.5rem) rotate(-16deg) scale(.65); }
+      75% { opacity: 1; transform: translateY(.15rem) rotate(4deg); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes plane-glow {
+      from { opacity: .8; transform: scale(.93); }
+      to { opacity: 0; transform: scale(1.35); }
+    }
+    @keyframes unfold { from { transform: rotateX(0deg); } to { transform: rotateX(175deg); } }
+    @keyframes pull-letter { from { opacity: 0; clip-path: inset(0 0 100%); transform: translateY(55%) scale(.83); } to { clip-path: inset(-.5rem); } }
+    @keyframes heart-pop { from { opacity: 0; transform: scale(.65); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .incoming-plane { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="emblem" aria-hidden="true">♥</span>
+      <h1>De mí para ti</h1>
+    </header>
+
+    <section class="card" id="welcome-panel" aria-labelledby="welcome-title">
+      <div class="arrival-sky" aria-hidden="true">
+        <span class="incoming-plane">✈️</span>
+        <span class="arrival-letter">💌</span>
+      </div>
+      <h2 id="welcome-title" tabindex="-1">Te llegó una carta</h2>
+      <div class="note">
+        <p>Hoy me dieron ganas de hacer algo distinto para ti. Quise escribirte con calma, como si pudiera sentarme a tu lado un ratito y decirte todo esto en persona.</p>
+      </div>
+      <button class="button panel-action" id="begin-letter" type="button">Abrir mi carta</button>
+    </section>
+
+    <section class="card" id="scratch-panel" aria-labelledby="scratch-title" hidden>
+      <p class="step">1 de 3</p>
+      <h2 id="scratch-title" tabindex="-1">Lo que extraño</h2>
+      <p class="hint" id="scratch-hint">Raspa la tarjeta con el dedo o arrastra el mouse.</p>
+      <div class="scratch">
+        <p id="scratch-text" tabindex="-1" aria-hidden="true">Últimamente te he sentido un poquito más lejos, y no hablo solo de los kilómetros. Te extraño. 💌</p>
+        <canvas id="scratch-coat" width="520" height="230" aria-hidden="true"></canvas>
+      </div>
+      <button class="quiet panel-action" id="reveal-scratch" type="button" aria-controls="scratch-message">Revelar mensaje</button>
+      <div id="scratch-message" hidden>
+        <div class="note">
+          <p>Extraño contarte cualquier tontería de mi día y escuchar cómo estuvo el tuyo. Sé que a veces se me quedan las palabras adentro. Aunque no te lo diga siempre, te amo muchísimo. Todavía me pasa algo bonito y mi primer impulso es pensar: «Tengo que contárselo». 💗</p>
+        </div>
+        <button class="button" id="to-flight" type="button">Seguir el viaje</button>
+      </div>
+    </section>
+
+    <section class="card" id="flight-panel" aria-labelledby="flight-title" hidden>
+      <p class="step">2 de 3</p>
+      <h2 id="flight-title" tabindex="-1">Mi sueño contigo</h2>
+      <div class="route" id="route">
+        <div class="map-land" aria-hidden="true"><div class="map-mainland"></div><div class="map-peninsula"></div><div class="map-central"></div></div>
+        <div class="route-dots" id="route-dots" aria-hidden="true"></div>
+        <div class="place" id="mexico"><span aria-hidden="true">🇲🇽</span>México</div>
+        <div class="place" id="salvador"><span aria-hidden="true">🇸🇻</span>El Salvador</div>
+        <button class="plane" id="plane" type="button" aria-label="Arrastra el avión desde México hasta El Salvador o actívalo con el teclado" aria-controls="flight-message">✈️</button>
+      </div>
+      <div id="flight-message" hidden>
+        <div class="envelope-scene flight-envelope">
+          <div class="envelope-art" aria-hidden="true"><div class="flap"></div></div>
+          <div class="envelope-front" aria-hidden="true"></div>
+          <div class="note last-letter flight-letter" id="flight-letter" tabindex="-1">
+            <p>Que vivamos en países distintos hace que hasta un abrazo tenga que esperar. Mi sueño más grande es que algún día podamos estar juntos. Me imagino lo bonito que sería verte llegar, abrazarte fuerte y poder decirte todo esto mirándote a los ojos. 🌙</p>
+          </div>
+        </div>
+        <button class="button" id="to-envelope" type="button">Ir al último sobre</button>
+      </div>
+    </section>
+
+    <section class="card" id="envelope-panel" aria-labelledby="envelope-title" hidden>
+      <p class="step">3 de 3</p>
+      <h2 id="envelope-title" tabindex="-1">Una última cosa</h2>
+      <p class="hint" id="envelope-hint">Desliza el dedo hacia arriba sobre el sobre o tócalo para abrirlo.</p>
+      <div class="envelope-scene" id="envelope-scene">
+        <div class="envelope-art" aria-hidden="true"><div class="flap"></div></div>
+        <div class="envelope-front" aria-hidden="true"></div>
+        <div class="note last-letter" id="last-letter" tabindex="-1" hidden>
+          <p class="letter-mark" aria-hidden="true">✦</p>
+          <p>Quiero acercarme a ti otra vez, a nuestro ritmo. Mientras llega ese día, me gustaría escucharte más, hacerte reír y decirte más seguido lo que siento. Hoy quiero empezar por lo que más me importa que sepas.</p>
+        </div>
+        <button class="open-envelope" id="open-envelope" type="button" aria-label="Abrir el sobre" aria-controls="last-letter"><span aria-hidden="true">♥</span></button>
+      </div>
+      <div id="final-controls" hidden>
+        <p class="hint" id="heart-hint">Toca el corazón.</p>
+        <button class="heart-button" id="heart" type="button" aria-label="Revelar la última frase" aria-controls="declaration" aria-expanded="false">♥</button>
+        <p class="declaration" id="declaration" tabindex="-1" hidden>Te amo</p>
+        <p class="panel-action" id="restart-controls" hidden><button class="quiet" id="restart" type="button">Volver al inicio</button></p>
+      </div>
+    </section>
+    <noscript><p>Activa JavaScript en tu navegador para abrir la carta.</p></noscript>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const welcomePanel = get('welcome-panel');
+    const scratchPanel = get('scratch-panel');
+    const flightPanel = get('flight-panel');
+    const envelopePanel = get('envelope-panel');
+    const panels = [welcomePanel, scratchPanel, flightPanel, envelopePanel];
+
+    function showPanel(panel) {
+      panels.forEach(item => { item.hidden = item !== panel; });
+      panel.querySelector('h2').focus();
+    }
+
+    get('begin-letter').addEventListener('click', () => showPanel(scratchPanel));
+
+    const canvas = get('scratch-coat');
+    const coat = canvas.getContext('2d', { willReadFrequently: true });
+    const scratchButton = get('reveal-scratch');
+    const scratchText = get('scratch-text');
+    const scratchMessage = get('scratch-message');
+    const scratchHint = get('scratch-hint');
+    let scratchPointer = null;
+    let previousPoint = null;
+    let lastCoverageCheck = 0;
+
+    function paintCoat() {
+      if (!coat) {
+        canvas.hidden = true;
+        revealScratch();
+        return;
+      }
+
+      coat.globalCompositeOperation = 'source-over';
+      const gradient = coat.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, '#d5c7d4');
+      gradient.addColorStop(.42, '#f2e8ee');
+      gradient.addColorStop(1, '#cbbbce');
+      coat.fillStyle = gradient;
+      coat.fillRect(0, 0, canvas.width, canvas.height);
+      coat.fillStyle = '#a5819c';
+      for (let y = 12; y < canvas.height; y += 16) {
+        for (let x = 10; x < canvas.width; x += 17) {
+          coat.fillRect(x + (y % 3) * 2, y, 1.5, 1.5);
+        }
+      }
+      coat.textAlign = 'center';
+      coat.textBaseline = 'middle';
+      coat.font = '600 29px Georgia, serif';
+      coat.fillStyle = '#603e59';
+      coat.fillText('Raspa aquí ♡', canvas.width / 2, canvas.height / 2);
+      coat.globalCompositeOperation = 'destination-out';
+    }
+
+    function canvasPoint(event) {
+      const bounds = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - bounds.left) * canvas.width / bounds.width,
+        y: (event.clientY - bounds.top) * canvas.height / bounds.height
+      };
+    }
+
+    function erase(point) {
+      coat.lineWidth = 57;
+      coat.lineCap = 'round';
+      coat.beginPath();
+      if (previousPoint) {
+        coat.moveTo(previousPoint.x, previousPoint.y);
+        coat.lineTo(point.x, point.y);
+        coat.stroke();
+      }
+      coat.beginPath();
+      coat.arc(point.x, point.y, 28.5, 0, 2 * Math.PI);
+      coat.fill();
+      previousPoint = point;
+    }
+
+    function checkCoverage() {
+      if (!scratchMessage.hidden) return;
+      const pixels = coat.getImageData(0, 0, canvas.width, canvas.height).data;
+      let erased = 0;
+      let samples = 0;
+      for (let y = 5; y < canvas.height; y += 10) {
+        for (let x = 5; x < canvas.width; x += 10) {
+          if (pixels[(y * canvas.width + x) * 4 + 3] < 100) erased++;
+          samples++;
+        }
+      }
+      if (erased / samples >= .48) revealScratch();
+    }
+
+    function revealScratch() {
+      if (!scratchMessage.hidden) return;
+      if (scratchPointer !== null && canvas.hasPointerCapture(scratchPointer)) {
+        canvas.releasePointerCapture(scratchPointer);
+      }
+      scratchPointer = null;
+      previousPoint = null;
+      canvas.classList.add('revealed');
+      scratchText.removeAttribute('aria-hidden');
+      scratchMessage.hidden = false;
+      scratchHint.hidden = true;
+      if (document.activeElement === scratchButton) scratchText.focus({ preventScroll: true });
+      scratchButton.hidden = true;
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+      if (!coat || !scratchMessage.hidden || scratchPointer !== null || event.button !== 0) return;
+      scratchPointer = event.pointerId;
+      canvas.setPointerCapture(scratchPointer);
+      erase(canvasPoint(event));
+    });
+
+    canvas.addEventListener('pointermove', event => {
+      if (event.pointerId !== scratchPointer) return;
+      erase(canvasPoint(event));
+      if (event.timeStamp - lastCoverageCheck >= 115) {
+        lastCoverageCheck = event.timeStamp;
+        checkCoverage();
+      }
+    });
+
+    function endScratch(event) {
+      if (event.pointerId !== scratchPointer) return;
+      scratchPointer = null;
+      previousPoint = null;
+      checkCoverage();
+    }
+
+    canvas.addEventListener('pointerup', endScratch);
+    canvas.addEventListener('pointercancel', endScratch);
+    canvas.addEventListener('lostpointercapture', endScratch);
+    scratchButton.addEventListener('click', revealScratch);
+    get('to-flight').addEventListener('click', () => showPanel(flightPanel));
+
+    const route = get('route');
+    const routeDots = get('route-dots');
+    const plane = get('plane');
+    const flightMessage = get('flight-message');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const startX = 24;
+    const finishX = 77;
+    const routeMarkers = [];
+    let flightProgress = 0;
+    let flightPointer = null;
+    let flightFrame = null;
+
+    function routePoint(progress) {
+      return {
+        x: startX + (finishX - startX) * progress,
+        y: 33 + 37 * progress - 26 * Math.sin(Math.PI * progress)
+      };
+    }
+
+    function placeOnRoute(element, progress) {
+      const point = routePoint(progress);
+      element.style.left = point.x + '%';
+      element.style.top = point.y + '%';
+    }
+
+    placeOnRoute(get('mexico'), 0);
+    placeOnRoute(get('salvador'), 1);
+
+    for (let index = 0; index <= 24; index++) {
+      const marker = document.createElement('i');
+      placeOnRoute(marker, index / 24);
+      routeMarkers.push(marker);
+      routeDots.append(marker);
+    }
+
+    function placePlane(progress) {
+      flightProgress = Math.min(1, Math.max(0, progress));
+      placeOnRoute(plane, flightProgress);
+      routeMarkers.forEach((marker, index) => marker.classList.toggle('visited', index / 24 <= flightProgress));
+    }
+
+    function landPlane() {
+      if (!flightMessage.hidden) return;
+      placePlane(1);
+      flightPointer = null;
+      plane.classList.remove('dragging');
+      plane.setAttribute('aria-disabled', 'true');
+      flightMessage.hidden = false;
+      if (document.activeElement === plane) {
+        get('flight-letter').focus({ preventScroll: true });
+      }
+    }
+
+    function flyToDestination() {
+      if (!flightMessage.hidden || flightFrame !== null) return;
+      if (reducedMotion.matches) {
+        landPlane();
+        return;
+      }
+
+      const departure = performance.now();
+      const origin = flightProgress;
+      function flyFrame(now) {
+        const fraction = Math.min(1, (now - departure) / 850);
+        placePlane(origin + (1 - origin) * fraction);
+        if (fraction < 1) flightFrame = requestAnimationFrame(flyFrame);
+        else {
+          flightFrame = null;
+          landPlane();
+        }
+      }
+      flightFrame = requestAnimationFrame(flyFrame);
+    }
+
+    plane.addEventListener('pointerdown', event => {
+      if (!flightMessage.hidden || flightFrame !== null || flightPointer !== null || event.button !== 0) return;
+      flightPointer = event.pointerId;
+      plane.setPointerCapture(flightPointer);
+      plane.classList.add('dragging');
+    });
+
+    plane.addEventListener('pointermove', event => {
+      if (event.pointerId !== flightPointer) return;
+      const bounds = route.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width * 100;
+      placePlane((x - startX) / (finishX - startX));
+      if (flightProgress >= .95) landPlane();
+    });
+
+    function endDrag(event) {
+      if (event.pointerId !== flightPointer) return;
+      flightPointer = null;
+      plane.classList.remove('dragging');
+    }
+
+    plane.addEventListener('pointerup', endDrag);
+    plane.addEventListener('pointercancel', endDrag);
+    plane.addEventListener('lostpointercapture', endDrag);
+    plane.addEventListener('click', event => {
+      if (event.detail === 0) flyToDestination();
+    });
+    get('to-envelope').addEventListener('click', () => showPanel(envelopePanel));
+
+    const openEnvelopeButton = get('open-envelope');
+    const envelopeScene = get('envelope-scene');
+    const envelopeHint = get('envelope-hint');
+    const lastLetter = get('last-letter');
+    const finalControls = get('final-controls');
+    const heart = get('heart');
+    const declaration = get('declaration');
+    const restartControls = get('restart-controls');
+    let envelopePointer = null;
+    let envelopeStartY = 0;
+
+    function openEnvelope() {
+      if (!lastLetter.hidden) return;
+      envelopePointer = null;
+      envelopeScene.classList.add('opened');
+      lastLetter.hidden = false;
+      finalControls.hidden = false;
+      envelopeHint.hidden = true;
+      if (document.activeElement === openEnvelopeButton) lastLetter.focus({ preventScroll: true });
+      openEnvelopeButton.hidden = true;
+    }
+
+    openEnvelopeButton.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || envelopePointer !== null) return;
+      envelopePointer = event.pointerId;
+      envelopeStartY = event.clientY;
+      openEnvelopeButton.setPointerCapture(envelopePointer);
+    });
+
+    openEnvelopeButton.addEventListener('pointerup', event => {
+      if (event.pointerId !== envelopePointer) return;
+      envelopePointer = null;
+      if (envelopeStartY - event.clientY > 27) openEnvelope();
+    });
+
+    function cancelEnvelopeGesture(event) {
+      if (event.pointerId === envelopePointer) envelopePointer = null;
+    }
+    openEnvelopeButton.addEventListener('pointercancel', cancelEnvelopeGesture);
+    openEnvelopeButton.addEventListener('lostpointercapture', cancelEnvelopeGesture);
+    openEnvelopeButton.addEventListener('click', openEnvelope);
+
+    heart.addEventListener('click', () => {
+      if (!declaration.hidden) return;
+      heart.setAttribute('aria-expanded', 'true');
+      heart.setAttribute('aria-label', 'Te amo');
+      declaration.hidden = false;
+      restartControls.hidden = false;
+      declaration.focus({ preventScroll: true });
+    });
+
+    get('restart').addEventListener('click', () => {
+      scratchMessage.hidden = true;
+      scratchButton.hidden = false;
+      scratchHint.hidden = false;
+      scratchText.setAttribute('aria-hidden', 'true');
+      canvas.classList.remove('revealed');
+      lastCoverageCheck = 0;
+      paintCoat();
+
+      if (flightFrame !== null) cancelAnimationFrame(flightFrame);
+      flightFrame = null;
+      flightPointer = null;
+      placePlane(0);
+      flightMessage.hidden = true;
+      plane.classList.remove('dragging');
+      plane.removeAttribute('aria-disabled');
+
+      envelopeScene.classList.remove('opened');
+      envelopeHint.hidden = false;
+      lastLetter.hidden = true;
+      openEnvelopeButton.hidden = false;
+      finalControls.hidden = true;
+      heart.setAttribute('aria-expanded', 'false');
+      heart.setAttribute('aria-label', 'Revelar la última frase');
+      declaration.hidden = true;
+      restartControls.hidden = true;
+      showPanel(welcomePanel);
+    });
+
+    paintCoat();
+    placePlane(0);
+  </script>
+</body>
+</html>
